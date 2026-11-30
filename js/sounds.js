@@ -14,7 +14,7 @@ bgm.title.loop = true;
 bgm.goshuin.loop = true;
 
 //==========================================
-//SE
+// SE
 //==========================================
 const se = {
     shot: new Audio("sounds/shot.mp3"),
@@ -27,21 +27,30 @@ const se = {
 };
 
 se.shot.volume = 0.2;
+
 //==========================================
-//BGM再生
+// BGM再生
 //==========================================
 function playBGM(name) {
 
     stopBGM();
 
-    if(!bgm[name]) return;
+    if (!bgm[name]) return;
 
     bgm[name].currentTime = 0;
-    bgm[name].play();
+    bgm[name].play().catch(() => {
+        // 画面操作前の自動再生ブロックによるエラーを防止し、次のタップで再生する
+        const resumeBGM = () => {
+            if (bgm[name] && bgm[name].paused) {
+                bgm[name].play().catch(() => {});
+            }
+        };
+        document.addEventListener("pointerdown", resumeBGM, { once: true });
+    });
 }
 
-///========================================
-//BGM停止
+//========================================
+// BGM停止
 //=========================================
 function stopBGM() {
 
@@ -52,11 +61,12 @@ function stopBGM() {
 
     });
 }
+
 // =======================================
-//BGM全て再生停止
+// BGM全て再生停止
 // =======================================
 function stopAllBGM() {
-    object.values(bgm).forEach(audio => {
+    Object.values(bgm).forEach(audio => {
         audio.pause();
         audio.currentTime = 0;
     });
@@ -76,3 +86,4 @@ function playSE(name, volume = 1.0) {
         // スマホなどで連続再生制限にかかった場合のエラー防止
     });
 }
+
