@@ -58,7 +58,7 @@ function deleteSave() {
     );
 
 }
-
+/*
 newGameBtn.addEventListener("click", () => {
 
     localStorage.removeItem("henroShooterSave");
@@ -71,4 +71,4 @@ continueBtn.addEventListener("click", () => {
 
     window.location.href = "index.html";
 
-});
+}); */
