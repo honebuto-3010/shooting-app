@@ -30,7 +30,8 @@ body {
     overflow: hidden;
     touch-action: none;
 
-    background-color: #000;
+    /* 真っ黒(#000)から深みのある濃紺グラデーションに変更 */
+    background: linear-gradient(180deg, #0b132b 0%, #1c2541 50%, #0b132b 100%);
     color: white;
     font-family: sans-serif;
     touch-action: manipulation; /* ダブルタップによるズームを防止 */
