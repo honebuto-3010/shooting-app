@@ -1,4 +1,5 @@
-const CACHE_NAME = "henro-shooting-v9";
+// ★ファイルを更新したら、ここの数字を v10, v11... と1つずつ増やしてください
+const CACHE_NAME = "henro-shooting-v10";
 
 const urlsToCache = [
 
@@ -20,17 +21,6 @@ const urlsToCache = [
     "./js/sounds.js",
     "./js/goshuin.js",
 
-    /*"./sounds/stage.mp3",
-    "./sounds/boss.mp3",
-    "./sounds/shot.mp3",
-    "./sounds/enemyHit.mp3",
-    "./sounds/damage.mp3",
-    "./sounds/clear.mp3",
-    "./sounds/gameover.mp3",
-    "./sounds/reset.mp3",
-    "./sounds/pause.mp3",
-    "./sounds/goshuin.mp3", */
-
     "./images/192-icon.png",
     "./images/512-icon.png",
     "./images/180-icon.png"
@@ -38,31 +28,24 @@ const urlsToCache = [
 ];
 
 self.addEventListener("install", event => {
+    // 待機せずにすぐ新しいサービスワーカーを有効にする
+    self.skipWaiting();
 
     event.waitUntil(
-
         caches.open(CACHE_NAME)
             .then(cache => {
                 return cache.addAll(urlsToCache);
             })
-
     );
-
 });
 
 self.addEventListener("fetch", event => {
-
     event.respondWith(
-
         caches.match(event.request)
             .then(response => {
-
                 return response || fetch(event.request);
-
             })
-
     );
-
 });
 
 self.addEventListener("activate", event => {
@@ -75,6 +58,10 @@ self.addEventListener("activate", event => {
                     }
                 })
             )
-        )
+        ).then(() => {
+            // 開いているすべての画面をすぐに最新キャッシュに切り替える
+            return self.clients.claim();
+        })
     );
 });
+
