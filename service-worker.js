@@ -1,5 +1,5 @@
 // ★ファイルを更新したら、ここの数字を v10, v11... と1つずつ増やしてください
-const CACHE_NAME = "henro-shooting-v11";
+const CACHE_NAME = "henro-shooting-v12";
 
 const urlsToCache = [
 
