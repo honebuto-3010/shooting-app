@@ -35,10 +35,15 @@ document.addEventListener("DOMContentLoaded", () => {
         leftBtn.addEventListener("touchstart", (e) => {
             e.preventDefault();
 
-            if (!bgmStarted) {
-                bgmStarted = true;
-                playBGM("stage");
+         if (!bgmStarted) {
+               bgmStarted = true;
+         if (bossSpawned) {
+               playBGM("boss");
+         } else {
+               playBGM("stage");
             }
+        }
+
 
             moveLeft = true;
         });
@@ -57,10 +62,15 @@ document.addEventListener("DOMContentLoaded", () => {
         rightBtn.addEventListener("touchstart", (e) => {
             e.preventDefault();
 
-            if (!bgmStarted) {
-                bgmStarted = true;
-                playBGM("stage");
-            }
+           if (!bgmStarted) {
+                  bgmStarted = true;
+           if (bossSpawned) {
+                  playBGM("boss");
+              } else {
+                  playBGM("stage");
+              }
+          }
+
 
             moveRight = true;
         });
@@ -182,6 +192,26 @@ window.addEventListener("keydown", () => {
         playBGM("stage");
     }
 
+});
+
+// ==========================================
+// 画面を閉じた・切り替えた時にBGMを自動停止
+// ==========================================
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        stopBGM();
+    } else if (!gameOver && !stageCleared && !paused && bgmStarted) {
+        // 画面に戻ってきたら、現在の状況に合わせてBGMを再開
+        if (bossSpawned) {
+            playBGM("boss");
+        } else {
+            playBGM("stage");
+        }
+    }
+});
+
+window.addEventListener("pagehide", () => {
+    stopBGM();
 });
 
 /*function startStageBGM() {
