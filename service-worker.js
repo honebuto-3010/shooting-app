@@ -7,12 +7,12 @@ const urlsToCache = [
     "./index.html",
     "./goshuin.html",
 
-    "./html/Tokushima.html",
-    "./html/Kochi.html",
-    "./html/Ehime.html",
-    "./html/Kagawa.html",
-    "./html/Ending.html",
-    "./html/staffroll.html",
+    "./clear/Tokushima.html",
+    "./clear/Kochi.html",
+    "./clear/Ehime.html",
+    "./clear/Kagawa.html",
+    "./clear/Ending.html",
+    "./clear/staffroll.html",
 
     "./css/title.css",
     "./css/style.css",
