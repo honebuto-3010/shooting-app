@@ -1,0 +1,123 @@
+@charset "utf-8" ;
+*,
+::before,
+::after {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+ul,
+li {
+    list-style: none;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* ==========================================
+   スタッフロール画面（ドラクエ風ウィンドウ）
+========================================== */
+
+body {
+    background-color: #0000aa; /* タイトル画面と同じ濃紺 */
+    color: #ffffff;
+    font-family: 'Press Start 2P', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    user-select: none;
+}
+
+/* 外側の二重線ウィンドウ枠 */
+.container {
+    width: 100%;
+    max-width: 500px;
+    background-color: #0000aa;
+    border: 4px solid #ffffff;
+    outline: 3px solid #0000aa;
+    box-shadow:
+        inset 0 0 0 3px #0000aa,
+        inset 0 0 0 6px #ffffff;
+    padding: 32px 20px 28px;
+    text-align: center;
+}
+
+/* 「STAFF ROLL」の見出し */
+h1 {
+    font-size: 22px;
+    letter-spacing: 0.12em;
+    color: #ffdd44;
+    border-bottom: 2px solid #ffffff;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+}
+
+/* 1文字ずつ表示されるスタッフロール枠 */
+.message {
+    min-height: 360px; /* 全18行分が収まる高さをあらかじめ確保 */
+    font-size: 13px;
+    line-height: 1.85;
+    letter-spacing: 0.08em;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 「▶ タイトルへ戻る」ボタン */
+#nextBtn {
+    width: 100%;
+    max-width: 300px;
+    background-color: #0000aa;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    padding: 14px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+#nextBtn:hover,
+#nextBtn:active {
+    background-color: #ffffff;
+    color: #0000aa;
+}
+
+/* allClear.js で付与される .blink クラスの点滅アニメーション */
+.blink {
+    animation: dqBlink 1.1s steps(2, start) infinite;
+}
+
+@keyframes dqBlink {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* スマホ画面向けの微調整 */
+@media (max-width: 480px) {
+    .container {
+        padding: 24px 14px 22px;
+    }
+
+    h1 {
+        font-size: 18px;
+    }
+
+    .message {
+        min-height: 320px;
+        font-size: 11px;
+        line-height: 1.75;
+    }
+}

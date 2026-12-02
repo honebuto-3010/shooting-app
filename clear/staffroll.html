@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Roll</title>
+
+    <!-- 1階層上（../）にあるアイコン・PWA設定を読み込む -->
+    <link rel="icon" href="../images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../images/180-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0000aa">
+    <link rel="manifest" href="../manifest.json">
+
+    <!-- タイトル画面と同じレトロフォントを読み込む -->
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/staffroll.css">
+</head>
+
+<body data-next="../title.html">
+
+    <div class="container">
+
+        <h1>STAFF ROLL</h1>
+
+        <div
+            id="message"
+            class="message"
+            data-text="SHIKOKU HENRO SHOOTING||PROGRAM|NAOTOSHI EGAWA||GRAPHIC|NAOTOSHI EGAWA||GAME DESIGN|NAOTOSHI EGAWA||SPECIAL THANKS|四国八十八ヶ所霊場|お遍路文化|プレイしてくださった皆さま|||南無大師遍照金剛|||THANK YOU FOR PLAYING">
+        </div>
+
+        <button id="nextBtn" style="display:none;">
+            ▶ タイトルへ戻る
+        </button>
+
+    </div>
+
+    <script src="../js/allClear.js"></script>
+
+</body>
+
+</html>
