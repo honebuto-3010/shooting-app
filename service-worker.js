@@ -1,5 +1,4 @@
-// ★ファイルを更新したら、ここの数字を v10, v11... と1つずつ増やしてください
-const CACHE_NAME = "henro-shooting-v12";
+const CACHE_NAME = "henro-shooting-v8";
 
 const urlsToCache = [
 
@@ -8,9 +7,19 @@ const urlsToCache = [
     "./index.html",
     "./goshuin.html",
 
+    "./html/Tokushima.html",
+    "./html/Kochi.html",
+    "./html/Ehime.html",
+    "./html/Kagawa.html",
+    "./html/Ending.html",
+    "./html/staffroll.html",
+
     "./css/title.css",
     "./css/style.css",
     "./css/goshuin.css",
+    "./css/areaClear.css",
+    "./css/allClear.css",
+    "./css/staffroll.css",
 
     "./js/title.js",
     "./js/game.js",
@@ -20,48 +29,62 @@ const urlsToCache = [
     "./js/save.js",
     "./js/sounds.js",
     "./js/goshuin.js",
+    "./js/areaClear.js",
+    "./js/allClear.js",
 
-    "./images/192-icon.png",
-    "./images/512-icon.png",
-    "./images/180-icon.png"
+    "./sounds/title.mp3",
+    "./sounds/stage.mp3",
+    "./sounds/boss.mp3",
+    "./sounds/shot.mp3",
+    "./sounds/enemyHit.mp3",
+    "./sounds/damage.mp3",
+    "./sounds/clear.mp3",
+    "./sounds/gameover.mp3",
+    "./sounds/reset.mp3",
+    "./sounds/pause.mp3",
+    "./sounds/goshuin.mp3"
 
 ];
 
 self.addEventListener("install", event => {
-    // 待機せずにすぐ新しいサービスワーカーを有効にする
-    self.skipWaiting();
 
     event.waitUntil(
+
         caches.open(CACHE_NAME)
             .then(cache => {
                 return cache.addAll(urlsToCache);
             })
+
     );
+
 });
 
 self.addEventListener("fetch", event => {
+
     event.respondWith(
+
         caches.match(event.request)
             .then(response => {
-                return response || fetch(event.request);
-            })
-    );
-});
 
+                return response || fetch(event.request);
+
+            })
+
+    );
+
+});
 self.addEventListener("activate", event => {
     event.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(
-                keys.map(key => {
-                    if (key !== CACHE_NAME) {
-                        return caches.delete(key);
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheName !== CACHE_NAME) {
+                        return caches.delete(cacheName);
                     }
                 })
-            )
-        ).then(() => {
-            // 開いているすべての画面をすぐに最新キャッシュに切り替える
-            return self.clients.claim();
+            );
         })
     );
 });
+
 
