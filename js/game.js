@@ -305,12 +305,20 @@ function resetGame(fullReset = false) {
     boss.y = -100;
 }
 
-// メインのゲームループ
 let restartBtnVisible = false;
+let lastTime = 0;
 
 // メインのゲームループ
-function animate() {
+function animate(timestamp) {
     requestAnimationFrame(animate);
+
+    // 初回フレームの基準時間をセット
+    if (!lastTime) {
+        lastTime = timestamp;
+    }
+    // 60fps(16.67ms)を基準「1.0」とした経過時間倍率（最大2.0で制限）
+    const dt = Math.min((timestamp - lastTime) / (1000 / 60), 2.0);
+    lastTime = timestamp;
 
     if (!gameOver && restartBtnVisible) {
         document.getElementById("restartBtn").style.display = "none";
@@ -370,10 +378,10 @@ function animate() {
 
     // 1. プレイヤーの移動処理
     if ((keys["ArrowLeft"] || keys["a"] || moveLeft) && player.x > 0) {
-        player.x -= player.speed;
+        player.x -= player.speed * dt;
     }
     if ((keys["ArrowRight"] || keys["d"] || moveRight) && player.x < canvas.width - player.width) {
-        player.x += player.speed;
+        player.x += player.speed * dt;
     }
 
     // プレイヤーの描画（お遍路さん）
@@ -391,7 +399,7 @@ function animate() {
 
     // 2. 弾の移動と描画（お札ミサイル）
     for (let i = bullets.length - 1; i >= 0; i--) {
-        bullets[i].y -= bulletSpeed;
+        bullets[i].y -= bulletSpeed * dt;
 
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(bullets[i].x, bullets[i].y, bullets[i].width, bullets[i].height);
@@ -428,7 +436,7 @@ function animate() {
     if (bossSpawned) {
         // 門が閉まっている間はボスは動かない
         if (gateState === "open") {
-            boss.x += boss.speed * boss.direction;
+            boss.x += boss.speed * boss.direction * dt;
             if (boss.x <= 0 || boss.x >= canvas.width - boss.width) {
                 boss.direction *= -1;
             }
@@ -533,7 +541,7 @@ function animate() {
         }
         for (let k = bossBullets.length - 1; k >= 0; k--) {
             const b = bossBullets[k];
-            b.y += bossBulletSpeed;
+            b.y += bossBulletSpeed * dt;
 
             // --- ここから鬼火の描画 ---
             let fireColor = "#d6336c"; // 昼（青背景に映える鮮やかな赤紫）
@@ -613,7 +621,7 @@ function animate() {
     // ==========================================
     for (let i = enemies.length - 1; i >= 0; i--) {
         const enemy = enemies[i];
-        enemy.y += enemySpeed;
+        enemy.y += enemySpeed * dt;
 
         // ★季節ごとの特殊な動き（秋は落ち葉のように左右にゆらゆら揺れる）
         if (season === "autumn") {
@@ -973,3 +981,4 @@ setTimeout(() => {
     playBGM("stage");
     animate();
 }, 300);
+
