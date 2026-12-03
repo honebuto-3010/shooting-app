@@ -306,16 +306,19 @@ function resetGame(fullReset = false) {
 }
 
 // メインのゲームループ
+let restartBtnVisible = false;
+
+// メインのゲームループ
 function animate() {
     requestAnimationFrame(animate);
 
-    if (!gameOver) {
+    if (!gameOver && restartBtnVisible) {
         document.getElementById("restartBtn").style.display = "none";
+        restartBtnVisible = false;
     }
 
     //ポーズボタンと再開ボタンの実装
     if (paused) {
-
         ctx.fillStyle = "white";
         ctx.font = "24px sans-serif";
         ctx.textAlign = "center";
@@ -331,8 +334,10 @@ function animate() {
 
     // A. ゲームオーバー画面の描画
     if (gameOver) {
-
-        document.getElementById("restartBtn").style.display = "block";
+        if (!restartBtnVisible) {
+            document.getElementById("restartBtn").style.display = "block";
+            restartBtnVisible = true;
+        }
         ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -348,6 +353,7 @@ function animate() {
         ctx.fillText("RESTARTボタンで再挑戦", canvas.width / 2 - 70, canvas.height / 2 + 50);
         return;
     }
+
 
     // B. ステージクリアモーダル表示中の背景描画
     if (stageCleared) {
@@ -912,7 +918,7 @@ function animate() {
         // 弾とザコ敵の当たり判定
         for (let j = bullets.length - 1; j >= 0; j--) {
             if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
-                playSE("enemyHit");
+                playSE("enemyHit", 0.15);
                 enemies.splice(i, 1);
                 bullets.splice(j, 1);
                 if (!bossSpawned) {
@@ -951,23 +957,19 @@ function animate() {
 }
 
 // 初期化を行ってからループアニメーションを開始
-const params =
-    new URLSearchParams(
-        window.location.search
-    );
+const params = new URLSearchParams(window.location.search);
 
-if (
-    params.get("continue") === "true"
-) {
-
+if (params.get("continue") === "true") {
     loadGame();
-
 } else {
-
     resetGame(true);
-
 }
 
-playBGM("stage");
+// まず静止背景を1回だけ生成して初期画面を描画
+drawBackground();
 
-animate();
+// ブラウザの初期負荷が落ち着いてから（0.3秒後）BGMとループを開始
+setTimeout(() => {
+    playBGM("stage");
+    animate();
+}, 300);
