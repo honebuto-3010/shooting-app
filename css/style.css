@@ -26,103 +26,108 @@ html,
 body {
     margin: 0;
     padding: 0;
-
     width: 100%;
-    height: 100%;
-
+    height: 100dvh;
     overflow: hidden;
     touch-action: none;
-
-    /* 真っ黒(#000)から深みのある濃紺グラデーションに変更 */
     background: linear-gradient(180deg, #0b132b 0%, #1c2541 50%, #0b132b 100%);
     color: white;
     font-family: sans-serif;
 }
 
 /* =========================
-   全体コンテナ
+   全体コンテナ（縦3段レイアウト・余白最小化）
 ========================= */
 #game-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-/* =========================
-   ゲーム画面
-========================= */
-#gameCanvas {
-    display: block;
-    margin-top: 50px;
-
-    background-color: #0000AA;
-
-    border: 4px solid white;
-
+    justify-content: space-between;
+    width: 100%;
+    height: 100dvh;
+    padding: env(safe-area-inset-top, 4px) 0 env(safe-area-inset-bottom, 6px);
     box-sizing: border-box;
 }
 
 /* =========================
-   ポーズボタン
+   上部バー（ポーズ＆タイトル）
 ========================= */
 #game-buttons {
-    position: fixed;
-    top: 5px;
-    right: 10px;
-    z-index: 9999;
+    position: static;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 2px 6px 4px;
+    box-sizing: border-box;
+    flex-shrink: 0;
 }
 
 #game-buttons button {
     background: #0000AA;
     color: white;
-
-    border: 4px solid white;
-
-    padding: 8px 16px;
-    font-size: 16px;
-
+    border: 3px solid white;
+    padding: 6px 14px;
+    font-size: 15px;
     cursor: pointer;
 }
 
 /* =========================
-   左右操作ボタン
+   ゲーム画面（横幅いっぱい・重なり防止）
+========================= */
+#gameCanvas {
+    display: block;
+    margin: 0;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    background-color: #0000AA;
+    border-top: 4px solid white;
+    border-bottom: 4px solid white;
+    border-left: none;
+    border-right: none;
+    box-sizing: border-box;
+}
+
+/* =========================
+   左右操作ボタン（下部独立エリア・ワイド設計）
 ========================= */
 #controls {
-    position: fixed;
+    position: static;
     width: 100%;
-    left: 0;
-    bottom: 20px;
-    z-index: 9999;
+    max-width: 480px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px 2px;
+    box-sizing: border-box;
+    flex-shrink: 0;
 }
 
-#leftBtn {
-    position: fixed;
-
-    left: 20px;
-    bottom: 20px;
-}
-
+#leftBtn,
 #rightBtn {
-    position: fixed;
-
-    right: 20px;
-    bottom: 20px;
+    position: static;
 }
 
 #controls button {
-    width: 110px;
-    height: 110px;
-
+    width: 48%;
+    height: 76px;
     background: #0000AA;
     color: white;
-
     border: 4px solid white;
-
-    font-size: 42px;
-
+    font-size: 38px;
     cursor: pointer;
-
     touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#controls button:active {
+    background: #2222DD;
+    transform: translateY(2px);
 }
 
 /* =========================
@@ -130,25 +135,69 @@ body {
 ========================= */
 #restartBtn {
     display: none;
-
     position: fixed;
-
     left: 50%;
-    top: 55%;
-
+    top: 45%;
     transform: translate(-50%, -50%);
-
     background: #0000AA;
     color: white;
-
     border: 4px solid white;
-
     padding: 12px 24px;
-
     font-size: 18px;
-
     z-index: 9999;
 }
+
+/* =========================================
+   レスポンシブ調整（画面サイズ別最適化）
+========================================= */
+
+/* 1. 超小型スマホ（iPhone SE 第1世代など・高さ 600px 以下） */
+@media (max-height: 600px) {
+    #game-buttons button {
+        padding: 4px 10px;
+        font-size: 13px;
+    }
+
+    #controls {
+        padding: 4px 6px 0;
+    }
+
+    #controls button {
+        height: 62px;
+        font-size: 32px;
+        border-width: 3px;
+    }
+}
+
+/* 2. 標準〜縦長スマホ（iPhone 13/14/15・Pixelなど・高さ 750px 以上） */
+@media (min-height: 750px) and (max-width: 520px) {
+    #controls {
+        padding: 10px 8px 6px;
+    }
+
+    #controls button {
+        height: 88px;
+        font-size: 40px;
+    }
+}
+
+/* 3. PC・タブレットなど横幅が広い画面（520px 以上） */
+@media (min-width: 520px) {
+    #game-container {
+        padding: 12px 0;
+    }
+
+    #gameCanvas {
+        border: 4px solid white;
+        max-width: 450px;
+    }
+
+    #game-buttons,
+    #controls {
+        max-width: 450px;
+    }
+}
+
 
 /* --- 御朱印モーダルのスタイル --- */
 .modal-overlay {
