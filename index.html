@@ -14,32 +14,24 @@
 </head>
 
 <body>
-
-    <div id="game-container">
-
-        <!-- ゲームを描画するスクリーン -->
-        <canvas id="gameCanvas"></canvas>
-
-        <!--ポーズボタン&再開ボタン-->
+        <div id="game-container">
+        <!-- 1. 一番上にポーズ・タイトルボタンを配置（誤タップ防止） -->
         <div id="game-buttons">
             <button id="pauseBtn">⏸ PAUSE</button>
-
-            <!--タイトルヘ戻るボタン-->
-            <button id="titleBtn" style="display:none;">
-                🏠 TITLE
-            </button>
+            <button id="titleBtn" style="display:none;">🏠 TITLE</button>
         </div>
 
-        <!--リスタートボタン-->
-        <button id="restartBtn" style="display:none;">
-            🔄 RESTART
-        </button>
+        <!-- 2. 真ん中にゲーム画面 -->
+        <canvas id="gameCanvas"></canvas>
 
-        <!--左右の操作ボタン-->
+        <!-- 3. 一番下に左右の操作ボタン -->
         <div id="controls">
             <button id="leftBtn">◀</button>
             <button id="rightBtn">▶</button>
         </div>
+
+        <!-- リスタートボタン（画面中央に浮遊表示） -->
+        <button id="restartBtn" style="display:none;">🔄 RESTART</button>
     </div>
 
     <!-- 御朱印拝受モーダル -->
