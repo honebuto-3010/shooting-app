@@ -1,6 +1,7 @@
 // ==========================================
 // Canvas
 // ==========================================
+
 const canvas = document.getElementById("gameCanvas");
 
 canvas.width = 450;
@@ -26,7 +27,6 @@ let gateState = "closed";
 
 let paused = false;
 
-
 // ==========================================
 // 御朱印コレクション
 // ==========================================
@@ -49,7 +49,6 @@ const player = {
 // ==========================================
 // ボス
 // ==========================================
-
 const boss = {
     x: 0,
     y: -100,
@@ -182,31 +181,349 @@ function initNextStage() {
             currentTemple.name;
     }
 
-    console.log(
-        `次のステージを読み込みました: ${currentTemple.name}`
-    );
 }
 
+// ==========================================
+// 妖怪スプライトキャッシュ
+// ==========================================
+const enemySprites = {};
+
+function createEnemySprites() {
+
+    const kasaCanvas = document.createElement("canvas");
+    kasaCanvas.width = 30;
+    kasaCanvas.height = 30;
+
+    const c = kasaCanvas.getContext("2d");
+
+    // --- 【昼】白い笠お化け（一つ目） ---
+
+    c.fillStyle = "#8c583a";
+    c.fillRect(13, 18, 4, 10);
+    c.fillRect(10, 27, 10, 3);
+
+    c.fillStyle = "#5c3a21";
+    c.fillRect(13, 0, 4, 4);
+
+    c.fillStyle = "#ffffff";
+    c.strokeStyle = "#adb5bd";
+    c.lineWidth = 1.5;
+
+    c.beginPath();
+    c.moveTo(15, 3);
+    c.lineTo(1, 19);
+    c.lineTo(29, 19);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "#ffffff";
+    c.beginPath();
+    c.arc(15, 12, 4.5, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = "#111111";
+    c.beginPath();
+    c.arc(15, 13, 2, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "#ff4d4d";
+    c.fillRect(17, 19, 4, 6);
+
+    // 保存
+    enemySprites.kasa = kasaCanvas;
+
+    // ----------------------------------
+    // カラス天狗
+    // ----------------------------------
+    const tenguCanvas = document.createElement("canvas");
+    tenguCanvas.width = 40;
+    tenguCanvas.height = 40;
+
+    const t = tenguCanvas.getContext("2d");
+
+    // 羽
+    t.fillStyle = "#1a1a1a";
+
+    t.beginPath();
+    t.moveTo(16, 18);
+    t.lineTo(0, 12);
+    t.lineTo(7, 26);
+    t.closePath();
+    t.fill();
+
+    t.beginPath();
+    t.moveTo(24, 18);
+    t.lineTo(40, 12);
+    t.lineTo(33, 26);
+    t.closePath();
+    t.fill();
+
+    // 体
+    t.fillStyle = "#263238";
+    t.fillRect(14, 15, 12, 14);
+
+    // 目
+    t.fillStyle = "#ffffff";
+    t.fillRect(16, 18, 2, 2);
+    t.fillRect(22, 18, 2, 2);
+    t.fillRect(16, 23, 2, 2);
+    t.fillRect(22, 23, 2, 2);
+
+    // 頭
+    t.fillStyle = "#111111";
+    t.fillRect(14, 6, 12, 9);
+
+    // とさか
+    t.fillStyle = "#d32f2f";
+    t.fillRect(17, 2, 6, 4);
+
+    // 赤目
+    t.fillStyle = "#ff1744";
+    t.fillRect(17, 8, 1.5, 2);
+    t.fillRect(22, 8, 1.5, 2);
+
+    // くちばし
+    t.fillStyle = "#fbc02d";
+    t.beginPath();
+    t.moveTo(17, 15);
+    t.lineTo(23, 15);
+    t.lineTo(20, 20);
+    t.closePath();
+    t.fill();
+
+    enemySprites.tengu = tenguCanvas;
+
+    // ----------------------------------
+    // 提灯お化け
+    // ----------------------------------
+    const chochinCanvas = document.createElement("canvas");
+    chochinCanvas.width = 40;
+    chochinCanvas.height = 40;
+
+    const ch = chochinCanvas.getContext("2d");
+
+    // 本体
+    ch.fillStyle = "#e53935";
+    ch.fillRect(10, 8, 20, 22);
+
+    ch.fillStyle = "#ffb300";
+    ch.fillRect(13, 11, 14, 16);
+
+    // 上下の黒帯
+    ch.fillStyle = "#212121";
+    ch.fillRect(12, 5, 16, 3);
+    ch.fillRect(12, 30, 16, 3);
+
+    // 持ち手
+    ch.strokeStyle = "#757575";
+    ch.lineWidth = 1.5;
+
+    ch.beginPath();
+    ch.arc(20, 3, 3, 0, Math.PI * 2);
+    ch.stroke();
+
+    // 目
+    ch.fillStyle = "#ffffff";
+    ch.fillRect(14, 12, 5, 5);
+    ch.fillRect(21, 12, 5, 5);
+
+    ch.fillStyle = "#000000";
+    ch.fillRect(16, 14, 2, 2);
+    ch.fillRect(23, 14, 2, 2);
+
+    // 口
+    ch.fillStyle = "#212121";
+    ch.fillRect(13, 20, 14, 4);
+
+    // 舌
+    ch.fillStyle = "#ff4081";
+    ch.fillRect(18, 22, 4, 7);
+
+    enemySprites.chochin = chochinCanvas;
+
+    // ----------------------------------
+    // ばけ狸
+    // ----------------------------------
+    const tanukiCanvas = document.createElement("canvas");
+    tanukiCanvas.width = 40;
+    tanukiCanvas.height = 40;
+
+    const ta = tanukiCanvas.getContext("2d");
+
+    // 胴体
+    ta.fillStyle = "#795548";
+    ta.fillRect(12, 18, 16, 15);
+
+    ta.fillStyle = "#ffe0b2";
+    ta.fillRect(14, 21, 12, 10);
+
+    // 頭
+    ta.fillStyle = "#795548";
+    ta.fillRect(13, 10, 14, 9);
+
+    // アイマスク
+    ta.fillStyle = "#3e2723";
+    ta.fillRect(14, 12, 5, 4);
+    ta.fillRect(21, 12, 5, 4);
+
+    // 目
+    ta.fillStyle = "#ffffff";
+    ta.fillRect(15, 13, 3, 2);
+    ta.fillRect(22, 13, 3, 2);
+
+    ta.fillStyle = "#ff1744";
+    ta.fillRect(16, 13, 1.5, 2);
+    ta.fillRect(23, 13, 1.5, 2);
+
+    // 眉
+    ta.fillStyle = "#111111";
+    ta.fillRect(15, 11, 4, 1.5);
+    ta.fillRect(21, 11, 4, 1.5);
+
+    // 鼻
+    ta.fillStyle = "#111111";
+    ta.fillRect(19, 16, 2, 2);
+
+    // 口
+    ta.fillStyle = "#ffe0b2";
+    ta.fillRect(17, 16, 6, 3);
+
+    // 陣笠
+    ta.fillStyle = "#212121";
+    ta.beginPath();
+    ta.moveTo(20, 3);
+    ta.lineTo(8, 11);
+    ta.lineTo(32, 11);
+    ta.closePath();
+    ta.fill();
+
+    // 金ライン
+    ta.fillStyle = "#fbc02d";
+    ta.fillRect(9, 10, 22, 1.5);
+    ta.fillRect(18.5, 6, 3, 3);
+
+    enemySprites.tanuki = tanukiCanvas;
+
+    // ----------------------------------
+    // 木の葉天狗（秋）
+    // ----------------------------------
+    const konohaCanvas = document.createElement("canvas");
+    konohaCanvas.width = 40;
+    konohaCanvas.height = 40;
+
+    const k = konohaCanvas.getContext("2d");
+
+    // 羽
+    k.fillStyle = "#f27d24";
+
+    k.beginPath();
+    k.moveTo(14, 20);
+    k.lineTo(2, 14);
+    k.lineTo(8, 26);
+    k.closePath();
+    k.fill();
+
+    k.beginPath();
+    k.moveTo(26, 20);
+    k.lineTo(38, 14);
+    k.lineTo(32, 26);
+    k.closePath();
+    k.fill();
+
+    // モミジ本体
+    k.fillStyle = "#d93829";
+
+    k.beginPath();
+    k.moveTo(20, 2);
+    k.lineTo(30, 17);
+    k.lineTo(26, 28);
+    k.lineTo(14, 28);
+    k.lineTo(10, 17);
+    k.closePath();
+    k.fill();
+
+    // 中央模様
+    k.fillStyle = "#f2c94c";
+    k.fillRect(15, 11, 10, 10);
+
+    // 目
+    k.fillStyle = "#ffffff";
+    k.fillRect(14, 12, 4, 4);
+    k.fillRect(22, 12, 4, 4);
+
+    k.fillStyle = "#111111";
+    k.fillRect(16, 13, 2, 2);
+    k.fillRect(23, 13, 2, 2);
+
+    // 鼻
+    k.fillStyle = "#b71c1c";
+    k.fillRect(19, 16, 3, 5);
+
+    enemySprites.konoha = konohaCanvas;
+
+    // ----------------------------------
+    // つらら小僧（冬）
+    // ----------------------------------
+    const tsuraraCanvas = document.createElement("canvas");
+    tsuraraCanvas.width = 40;
+    tsuraraCanvas.height = 40;
+
+    const ts = tsuraraCanvas.getContext("2d");
+
+    // 本体
+    ts.fillStyle = "#4fc3f7";
+
+    ts.beginPath();
+    ts.moveTo(9, 5);
+    ts.lineTo(31, 5);
+    ts.lineTo(20, 30);
+    ts.closePath();
+    ts.fill();
+
+    // ハイライト
+    ts.fillStyle = "#b3e5fc";
+
+    ts.beginPath();
+    ts.moveTo(11, 6);
+    ts.lineTo(20, 6);
+    ts.lineTo(20, 28);
+    ts.closePath();
+    ts.fill();
+
+    // 雪
+    ts.fillStyle = "#ffffff";
+    ts.fillRect(8, 2, 24, 5);
+    ts.fillRect(11, 0, 18, 3);
+
+    // 目
+    ts.fillStyle = "#01579b";
+    ts.fillRect(14, 13, 4, 4);
+    ts.fillRect(22, 13, 4, 4);
+
+    ts.fillStyle = "#ffffff";
+    ts.fillRect(15, 14, 1, 1);
+    ts.fillRect(23, 14, 1, 1);
+
+    // 口
+    ts.fillStyle = "#0277bd";
+    ts.fillRect(16, 20, 8, 2);
+
+    enemySprites.tsurara = tsuraraCanvas;
+
+}
 // ==========================================
 // ザコ敵を生成
 // ==========================================
 function spawnEnemy() {
-    // 煩悩の3種類と、それぞれのイメージカラーを設定
-    const bonnoList = [
-        { type: "欲", color: "#9c36b5" }, // 欲：妖しい紫色
-        { type: "怒", color: "#d93829" }, // 怒：燃える赤色
-        { type: "痴", color: "#343a40" }  // 痴：迷いの濃いグレー
-    ];
-
-    const selected = bonnoList[Math.floor(Math.random() * bonnoList.length)];
 
     enemies.push({
         x: Math.random() * (canvas.width - 30),
         y: -30,
         width: 30,
         height: 30,
-        type: selected.type,
-        color: selected.color
+        sprite: "enemy"
     });
 }
 
@@ -235,10 +552,6 @@ function spawnBoss() {
     gateWidth = canvas.width / 2;
     gateState = "opening";
 
-    console.log(
-        `ボス出現: ${getCurrentTempleName()} HP:${boss.hp}`
-    );
-
 }
 
 function startNextStage() {
@@ -264,7 +577,6 @@ function startNextStage() {
     player.x = canvas.width / 2 - 15;
     player.y = canvas.height - 50;
 
-    console.log("次ステージ開始");
 }
 
 // ==========================================
@@ -505,17 +817,9 @@ function animate(timestamp) {
                     if (!collectedGoshuin.includes(currentTempleId)) {
                         collectedGoshuin.push(currentTempleId);
 
-
-                        console.log("御朱印追加", collectedGoshuin);
-
                         localStorage.setItem(
                             "collectedGoshuin",
                             JSON.stringify(collectedGoshuin)
-                        );
-
-                        console.log(
-                            "保存確認",
-                            localStorage.getItem("collectedGoshuin")
                         );
                     }
 
@@ -621,7 +925,7 @@ function animate(timestamp) {
     for (let i = enemies.length - 1; i >= 0; i--) {
         const enemy = enemies[i];
         enemy.y += enemySpeed * dt;
-
+    
         // ★季節ごとの特殊な動き（秋は落ち葉のように左右にゆらゆら揺れる）
         if (season === "autumn") {
             enemy.x += Math.sin(enemy.y * 0.05 + i) * 0.8;
@@ -629,318 +933,90 @@ function animate(timestamp) {
 
         const centerX = enemy.x + 15;
         const centerY = enemy.y + 15;
-
+    
+        // 季節・時間帯ごとの妖怪描画
         if (season === "autumn") {
-            // ====================================
-            // ---(秋・紅葉ステージ)落ち葉お化け（木の葉天狗） ----
-            // ====================================
-            const sway = Math.sin(Date.now() * 0.01 + i) * 3;
 
-            //左右の紅葉の羽（オレンジの葉っぱ）
-            ctx.fillStyle = "#f27d24";
-            ctx.beginPath();
-            ctx.moveTo(centerX - 6, centerY);
-            ctx.lineTo(centerX - 18, centerY - 6 + sway);
-            ctx.lineTo(centerX - 12, centerY + 6 + sway);
-            ctx.closePath();
-            ctx.fill();
+            ctx.drawImage(
+                enemySprites.konoha,
+                enemy.x - 5,
+                enemy.y - 5
+            );
 
-            ctx.beginPath();
-            ctx.moveTo(centerX + 6, centerY);
-            ctx.lineTo(centerX + 18, centerY - 6 - sway);
-            ctx.lineTo(centerX + 12, centerY + 6 - sway);
-            ctx.closePath();
-            ctx.fill();
+        } else if (season === "spring") {
 
-            // 体（真っ赤なモミジの葉の重なり）
-            ctx.fillStyle = "#d93829";
-            ctx.beginPath();
-            ctx.moveTo(centerX, enemy.y + 2);        // 葉の先端（上）
-            ctx.lineTo(enemy.x + 26, centerY + 2);   // 右の葉先
-            ctx.lineTo(centerX + 6, enemy.y + 28);   // 右下
-            ctx.lineTo(centerX - 6, enemy.y + 28);   // 左下
-            ctx.lineTo(enemy.x + 4, centerY + 2);    // 左の葉先
-            ctx.closePath();
-            ctx.fill();
-
-            // 中心の黄色の葉っぱ模様（アクセント）
-            ctx.fillStyle = "#f2c94c";
-            ctx.fillRect(centerX - 5, centerY - 4, 10, 10);
-
-            // 天狗の小さなお面・目つき
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(centerX - 6, centerY - 3, 4, 4);
-            ctx.fillRect(centerX + 2, centerY - 3, 4, 4);
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(centerX - 4, centerY - 2, 2, 2);
-            ctx.fillRect(centerX + 3, centerY - 2, 2, 2);
-
-            // 木の葉天狗の小さな鼻（赤）
-            ctx.fillStyle = "#b71c1c";
-            ctx.fillRect(centerX - 1.5, centerY, 3, 5);
+            ctx.drawImage(
+                enemySprites.tanuki,
+                enemy.x - 5,
+                enemy.y - 5
+            );
 
         } else if (season === "winter") {
-            // ==========================================
-            // --- 【冬・雪山ステージ】つらら小僧 ---
-            // ==========================================
-            // 氷のオーラ（冷気）
-            ctx.fillStyle = "rgba(180, 235, 255, 0.25)";
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, 16, 0, Math.PI * 2);
-            ctx.fill();
 
-            // 氷柱（つらら）の本体（鋭い逆三角形）
-            ctx.fillStyle = "#4fc3f7";
-            ctx.beginPath();
-            ctx.moveTo(enemy.x + 4, enemy.y + 5);    // 左上
-            ctx.lineTo(enemy.x + 26, enemy.y + 5);   // 右上
-            ctx.lineTo(centerX, enemy.y + 30);       // 鋭い先端（下）
-            ctx.closePath();
-            ctx.fill();
-
-            // 氷の透明感・ハイライト（左半分を明るく）
-            ctx.fillStyle = "#b3e5fc";
-            ctx.beginPath();
-            ctx.moveTo(enemy.x + 6, enemy.y + 6);
-            ctx.lineTo(centerX, enemy.y + 6);
-            ctx.lineTo(centerX, enemy.y + 28);
-            ctx.closePath();
-            ctx.fill();
-
-            // 頭に積もった雪（白い雪帽子）
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(enemy.x + 3, enemy.y + 2, 24, 5);
-            ctx.fillRect(enemy.x + 6, enemy.y, 18, 3);
-
-            // 鋭い目つき（黒目＋白い光）
-            ctx.fillStyle = "#01579b";
-            ctx.fillRect(centerX - 6, centerY - 4, 4, 4);
-            ctx.fillRect(centerX + 2, centerY - 4, 4, 4);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(centerX - 5, centerY - 3, 1.5, 1.5);
-            ctx.fillRect(centerX + 3, centerY - 3, 1.5, 1.5);
-
-            // ギザギザの口（寒そうに震える口）
-            ctx.fillStyle = "#0277bd";
-            ctx.fillRect(centerX - 4, centerY + 3, 8, 2);
-        } else if (season === "spring") {
-            // ==========================================
-            // --- 【春・桜ステージ】ばけ狸（陣笠・鬼火バージョン） ---
-            // ==========================================
-            // 1. 妖しい青い鬼火（周囲をフワフワ浮遊する妖怪の証）
-            const fireY = Math.sin(Date.now() * 0.01 + i) * 3;
-            ctx.fillStyle = "rgba(0, 229, 255, 0.35)";
-            ctx.beginPath();
-            ctx.arc(centerX - 13, centerY - 2 + fireY, 5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#84ffff";
-            ctx.fillRect(centerX - 14, centerY - 3 + fireY, 2.5, 3);
-
-            // 2. ふわふわの大きな尻尾（後ろ側・左右に少し揺れる）
-            const tailSway = Math.sin(Date.now() * 0.012 + i) * 2;
-            ctx.fillStyle = "#6d4c41";
-            ctx.beginPath();
-            ctx.arc(centerX + 8 + tailSway, centerY + 6, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#3e2723";
-            ctx.fillRect(centerX + 5 + tailSway, centerY + 4, 6, 2);
-
-            // 3. 体（丸っこい茶色の胴体＋ぽんぽこお腹）
-            ctx.fillStyle = "#795548";
-            ctx.fillRect(centerX - 8, centerY - 2, 16, 15);
-            ctx.fillStyle = "#ffe0b2";
-            ctx.fillRect(centerX - 6, centerY + 1, 12, 10);
-
-            // 4. 頭とアイマスク模様
-            ctx.fillStyle = "#795548";
-            ctx.fillRect(centerX - 7, centerY - 10, 14, 9);
-            ctx.fillStyle = "#3e2723";
-            ctx.fillRect(centerX - 6, centerY - 8, 5, 4);
-            ctx.fillRect(centerX + 1, centerY - 8, 5, 4);
-
-            // 吊り上がった妖怪の赤目（怒り目）
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(centerX - 5, centerY - 7, 3, 2.5);
-            ctx.fillRect(centerX + 2, centerY - 7, 3, 2.5);
-            ctx.fillStyle = "#ff1744";
-            ctx.fillRect(centerX - 4, centerY - 7, 1.5, 2);
-            ctx.fillRect(centerX + 3, centerY - 7, 1.5, 2);
-            // 吊り眉（キリッとした敵の表情）
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(centerX - 5, centerY - 9, 4, 1.5);
-            ctx.fillRect(centerX + 1, centerY - 9, 4, 1.5);
-
-            // 口元と鼻
-            ctx.fillStyle = "#ffe0b2";
-            ctx.fillRect(centerX - 3, centerY - 4, 6, 3);
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(centerX - 1, centerY - 4, 2, 2);
-
-            // 5. 黒塗りの陣笠（じんがさ）＋金色の家紋（★敵キャラ感の決め手！）
-            ctx.fillStyle = "#212121";
-            ctx.beginPath();
-            ctx.moveTo(centerX, centerY - 17);       // 陣笠の頂点
-            ctx.lineTo(centerX - 12, centerY - 9);   // 左のツバ
-            ctx.lineTo(centerX + 12, centerY - 9);   // 右のツバ
-            ctx.closePath();
-            ctx.fill();
-
-            // 陣笠の金色のフチ・紋章
-            ctx.fillStyle = "#fbc02d";
-            ctx.fillRect(centerX - 11, centerY - 10, 22, 1.5);
-            ctx.fillRect(centerX - 1.5, centerY - 14, 3, 3);
+            ctx.drawImage(
+                enemySprites.tsurara,
+                enemy.x - 5,
+                enemy.y - 5
+            );
 
         } else {
-            // ==========================================
-            // --- 【通常・緑ステージ】既存の昼・夕方・夜の妖怪 ---
-            // ==========================================
 
+            // normal（通常ステージ）
 
             if (timeOfDay === "day") {
-                // --- 【昼】白い笠お化け（一つ目）描画 ---
-                ctx.fillStyle = "#8c583a";
-                ctx.fillRect(centerX - 2, enemy.y + 18, 4, 10);
-                ctx.fillRect(centerX - 5, enemy.y + 27, 10, 3);
 
-                ctx.fillStyle = "#5c3a21";
-                ctx.fillRect(centerX - 2, enemy.y, 4, 4);
-
-                ctx.fillStyle = "#ffffff";
-                ctx.strokeStyle = "#adb5bd";
-                ctx.lineWidth = 1.5;
-
-                ctx.beginPath();
-                ctx.moveTo(centerX, enemy.y + 3);
-                ctx.lineTo(enemy.x + 1, enemy.y + 19);
-                ctx.lineTo(enemy.x + 29, enemy.y + 19);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.arc(centerX, enemy.y + 12, 4.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = "#111111";
-                ctx.beginPath();
-                ctx.arc(centerX, enemy.y + 13, 2, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = "#ff4d4d";
-                ctx.fillRect(centerX + 2, enemy.y + 19, 4, 6);
+                ctx.drawImage(
+                    enemySprites.kasa,
+                    enemy.x,
+                    enemy.y
+                );
 
             } else if (timeOfDay === "evening") {
-                // --- 【夕方】カラス天狗 ---
-                const flap = Math.sin(Date.now() * 0.015) * 4;
 
-                ctx.fillStyle = "#1a1a1a";
-                ctx.beginPath();
-                ctx.moveTo(centerX - 4, centerY - 2);
-                ctx.lineTo(centerX - 20, centerY - 8 + flap);
-                ctx.lineTo(centerX - 13, centerY + 6 + flap);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.moveTo(centerX + 4, centerY - 2);
-                ctx.lineTo(centerX + 20, centerY - 8 + flap);
-                ctx.lineTo(centerX + 13, centerY + 6 + flap);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.fillStyle = "#263238";
-                ctx.fillRect(centerX - 6, centerY - 3, 12, 14);
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(centerX - 4, centerY, 2, 2);
-                ctx.fillRect(centerX + 2, centerY, 2, 2);
-                ctx.fillRect(centerX - 4, centerY + 5, 2, 2);
-                ctx.fillRect(centerX + 2, centerY + 5, 2, 2);
-
-                ctx.fillStyle = "#111111";
-                ctx.fillRect(centerX - 6, centerY - 12, 12, 9);
-
-                ctx.fillStyle = "#d32f2f";
-                ctx.fillRect(centerX - 3, centerY - 16, 6, 4);
-
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(centerX - 4, centerY - 10, 3, 2);
-                ctx.fillRect(centerX + 1, centerY - 10, 3, 2);
-                ctx.fillStyle = "#ff1744";
-                ctx.fillRect(centerX - 3, centerY - 10, 1.5, 2);
-                ctx.fillRect(centerX + 2, centerY - 10, 1.5, 2);
-
-                ctx.fillStyle = "#fbc02d";
-                ctx.beginPath();
-                ctx.moveTo(centerX - 3, centerY - 7);
-                ctx.lineTo(centerX + 3, centerY - 7);
-                ctx.lineTo(centerX, centerY - 2);
-                ctx.closePath();
-                ctx.fill();
+                ctx.drawImage(
+                    enemySprites.tengu,
+                    enemy.x - 5,
+                    enemy.y - 5
+                );
 
             } else {
-                // --- 【夜】提灯お化け ---
-                const glow = 0.25 + (Math.sin(Date.now() * 0.008) + 1) * 0.1;
-                ctx.fillStyle = `rgba(255, 190, 50, ${glow})`;
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, 18, 0, Math.PI * 2);
-                ctx.fill();
 
-                ctx.fillStyle = "#e53935";
-                ctx.fillRect(centerX - 10, centerY - 11, 20, 22);
-                ctx.fillStyle = "#ffb300";
-                ctx.fillRect(centerX - 7, centerY - 8, 14, 16);
+                ctx.drawImage(
+                    enemySprites.chochin,
+                    enemy.x - 5,
+                    enemy.y - 5
+                );
 
-                ctx.fillStyle = "#212121";
-                ctx.fillRect(centerX - 8, centerY - 14, 16, 3);
-                ctx.fillRect(centerX - 8, centerY + 11, 16, 3);
-                ctx.strokeStyle = "#757575";
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.arc(centerX, centerY - 16, 3, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(centerX - 6, centerY - 7, 5, 5);
-                ctx.fillRect(centerX + 1, centerY - 7, 5, 5);
-                ctx.fillStyle = "#000000";
-                ctx.fillRect(centerX - 4, centerY - 5, 2, 2);
-                ctx.fillRect(centerX + 3, centerY - 5, 2, 2);
-
-                ctx.fillStyle = "#212121";
-                ctx.fillRect(centerX - 7, centerY + 1, 14, 4);
-                ctx.fillStyle = "#ff4081";
-                ctx.fillRect(centerX - 2, centerY + 3, 4, 7);
             }
+
         }
 
-        // プレイヤーとザコ敵の衝突判定
-        if (checkCollision(player, enemy)) {
-            stopBGM();
-            playSE("gameOver");
-            gameOver = true;
-        }
+    // プレイヤーとザコ敵の衝突判定
+    if (checkCollision(player, enemy)) {
+        stopBGM();
+        playSE("gameOver");
+        gameOver = true;
+    }
 
-        // 弾とザコ敵の当たり判定
-        for (let j = bullets.length - 1; j >= 0; j--) {
-            if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
-                playSE("enemyHit", 0.15);
-                enemies.splice(i, 1);
-                bullets.splice(j, 1);
-                if (!bossSpawned) {
-                    score += 10;
-                }
-                break;
-            }
-        }
-
-        // 画面外へ出たらザコ敵を削除
-        if (enemies[i] && enemies[i].y > canvas.height) {
+    // 弾とザコ敵の当たり判定
+    for (let j = bullets.length - 1; j >= 0; j--) {
+        if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
+            playSE("enemyHit", 0.15);
             enemies.splice(i, 1);
+            bullets.splice(j, 1);
+            if (!bossSpawned) {
+                score += 10;
+            }
+            break;
         }
     }
 
+    // 画面外へ出たらザコ敵を削除
+    if (enemies[i] && enemies[i].y > canvas.height) {
+        enemies.splice(i, 1);
+    }
+
+}
     // 5. UI（情報）の表示
     ctx.font = "16px Arial, sans-serif";
     ctx.fillStyle = "white";
@@ -961,23 +1037,25 @@ function animate(timestamp) {
         ctx.fillStyle = "#ff2222";
         ctx.fillText(`★ ボス出現：煩悩の主 ★`, 10, 55);
     }
-}
 
-// 初期化を行ってからループアニメーションを開始
-const params = new URLSearchParams(window.location.search);
+}   
+    // 初期化を行ってからループアニメーションを開始
+    const params = new URLSearchParams(window.location.search);
 
-if (params.get("continue") === "true") {
-    loadGame();
-} else {
-    resetGame(true);
-}
+    if (params.get("continue") === "true") {
+        loadGame();
+    } else {
+        resetGame(true);
+    }
 
-// まず静止背景を1回だけ生成して初期画面を描画
-drawBackground();
+    // まず静止背景を1回だけ生成して初期画面を描画
+    drawBackground();
 
-// ブラウザの初期負荷が落ち着いてから（0.3秒後）BGMとループを開始
-setTimeout(() => {
-    playBGM("stage");
-    animate();
-}, 300);
+    // 妖怪スプライト生成
+    createEnemySprites();
 
+    // ブラウザの初期負荷が落ち着いてから（0.3秒後）BGMとループを開始
+    setTimeout(() => {
+        playBGM("stage");
+        animate();
+    }, 300);
