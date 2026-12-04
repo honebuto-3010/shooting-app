@@ -1,7 +1,6 @@
 // ==========================================
 // Canvas
 // ==========================================
-
 const canvas = document.getElementById("gameCanvas");
 
 canvas.width = 450;
