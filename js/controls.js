@@ -110,7 +110,10 @@ setInterval(() => {
             height: 10,
             color: "#00ffff"
         });
-
+                console.log(
+                      "BULLETS:",
+                      bullets.length
+                );
     }
 
 }, 500);
