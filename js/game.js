@@ -802,7 +802,7 @@ function animate(timestamp) {
         for (let j = bullets.length - 1; j >= 0; j--) {
             if (checkCollision(bullets[j], boss) && gateState === "open") {
 
-                playSE("damage", 0.5); //仮のBGM設定中
+                playSE("damage", 0.15); //仮のBGM設定中
 
                 bullets.splice(j, 1);
                 boss.hp--;
@@ -1001,7 +1001,7 @@ function animate(timestamp) {
     // 弾とザコ敵の当たり判定
     for (let j = bullets.length - 1; j >= 0; j--) {
         if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
-            playSE("enemyHit", 0.15);
+            playSE("damage", 0.15);
             enemies.splice(i, 1);
             bullets.splice(j, 1);
             if (!bossSpawned) {
