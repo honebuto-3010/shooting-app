@@ -89,29 +89,36 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================================
 // 自動発射
 // ==========================================
+let autoShotInterval = null;
 
-setInterval(() => {
+function startAutoShot() {
 
-    if (
-        !gameOver &&
-        !stageCleared &&
-        player
-    ) {
-
-        if (paused) return;
-
-        bullets.push({
-            x: player.x + player.width / 2 - 2,
-            y: player.y,
-            width: 4,
-            height: 10,
-            color: "#00ffff"
-        });
-
-        playSE("shot");
+    if (autoShotInterval) {
+        clearInterval(autoShotInterval);
     }
 
-}, 500);
+    autoShotInterval = setInterval(() => {
+
+        if (
+            !gameOver &&
+            !stageCleared &&
+            player &&
+            !paused
+        ) {
+
+            bullets.push({
+                x: player.x + player.width / 2 - 2,
+                y: player.y,
+                width: 4,
+                height: 10,
+                color: "#00ffff"
+            });
+
+            playSE("shot");
+        }
+
+    }, 500);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
 
