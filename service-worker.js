@@ -36,11 +36,9 @@ const urlsToCache = [
     "./sounds/stage.mp3",
     "./sounds/boss.mp3",
     "./sounds/shot.mp3",
-    "./sounds/enemyHit.mp3",
     "./sounds/damage.mp3",
     "./sounds/clear.mp3",
     "./sounds/gameover.mp3",
-    "./sounds/reset.mp3",
     "./sounds/pause.mp3",
     "./sounds/goshuin.mp3"
 
