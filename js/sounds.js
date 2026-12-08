@@ -18,11 +18,9 @@ bgm.goshuin.loop = true;
 //==========================================
 const se = {
     shot: new Audio("sounds/shot.mp3"),
-    enemyHit: new Audio("sounds/enemyHit.mp3"),
     damage: new Audio("sounds/damage.mp3"),
     clear: new Audio("sounds/clear.mp3"),
     pause: new Audio("sounds/pause.mp3"),
-    reset: new Audio("sounds/reset.mp3"),
     gameOver: new Audio("sounds/gameover.mp3")
 };
 
