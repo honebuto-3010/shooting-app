@@ -53,9 +53,9 @@ const bgCacheCanvas = document.createElement("canvas");
 const bgCtx = bgCacheCanvas.getContext("2d");
 let cachedStageIndex = -1;
 
-function updateBackground() {
-    cloudOffset += 0.5;
-    leafOffset += 2;
+function updateBackground(dt) {
+    cloudOffset += 0.5 * dt;
+    leafOffset += 2 * dt;
 }
 
 // ============================
