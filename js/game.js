@@ -684,7 +684,7 @@ function animate(timestamp) {
     // --- ここから通常のゲーム計算・描画 ---
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     //背景画像の描画
-    updateBackground();
+    updateBackground(dt);
     drawBackground();
 
     // 1. プレイヤーの移動処理
