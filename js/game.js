@@ -541,7 +541,7 @@ function spawnBoss() {
 
     const stageNo = currentStageIndex + 1;
 
-    boss.hp = 8;
+    boss.hp = 10;
     boss.maxHp = boss.hp;
 
     boss.speed = 1.5 + (stageNo * 0.1);
