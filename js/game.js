@@ -541,7 +541,7 @@ function spawnBoss() {
 
     const stageNo = currentStageIndex + 1;
 
-    boss.hp = 15;
+    boss.hp = 8;
     boss.maxHp = boss.hp;
 
     boss.speed = 1.5 + (stageNo * 0.1);
@@ -768,20 +768,52 @@ function animate(timestamp) {
 
         // --- ボスのグラフィック（御朱印の呪印）描画 ---
         let pulse = Math.sin(spawnTimer * 0.15) * 6;
-        ctx.fillStyle = "rgba(40, 0, 10, 0.4)";
+        // ==========================================
+        // 県別カラー（外枠）
+        // ==========================================
+        let bossColor = "#cc3333"; // 徳島
+
+        if (currentStageIndex <= 22) {
+            bossColor = "#cc3333"; // 徳島（赤）
+        } else if (currentStageIndex <= 38) {
+            bossColor = "#7b1fa2"; // 高知（紫）
+        } else if (currentStageIndex <= 64) {
+            bossColor = "#1565c0"; // 愛媛（青）
+        } else {
+            bossColor = "#d4af37"; // 香川（金）
+        }
+
+        // ==========================================
+        // 季節カラー（オーラ）
+        // ==========================================
+        // オーラカラー
+        let auraColor = "rgba(70, 0, 120, 0.45)";
+        if (season === "autumn") {
+            auraColor = "rgba(90, 0, 160, 0.45)";
+        }
+        else if (season === "winter") {
+            auraColor = "rgba(0, 60, 180, 0.45)";
+        }
+        else if (season === "spring") {
+            auraColor = "rgba(120, 0, 180, 0.45)";
+        }
+        else {
+            auraColor = "rgba(50, 0, 120, 0.45)";
+        }
+        ctx.fillStyle = auraColor;
         ctx.beginPath();
         ctx.arc(boss.x + boss.width / 2, boss.y + boss.height / 2, boss.width / 2 + 25 + pulse, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "rgba(20, 20, 20, 0.9)";
         ctx.fillRect(boss.x - 5, boss.y - 5, boss.width + 10, boss.height + 10);
-        ctx.strokeStyle = "#cc3333";
+        ctx.strokeStyle = bossColor;
         ctx.lineWidth = 4;
         ctx.strokeRect(boss.x, boss.y, boss.width, boss.height);
         ctx.lineWidth = 1;
         ctx.strokeRect(boss.x + 5, boss.y + 5, boss.width - 10, boss.height - 10);
 
-        ctx.fillStyle = "#cc3333";
+        ctx.fillStyle = bossColor;
         ctx.font = "10px sans-serif";
         ctx.fillText("卍", boss.x + 8, boss.y + 18);
         ctx.fillText("卍", boss.x + boss.width - 18, boss.y + 18);
@@ -795,7 +827,7 @@ function animate(timestamp) {
         ctx.textBaseline = "middle";
         ctx.fillText(bossText, boss.x + boss.width / 2 + 3, boss.y + boss.height / 2 + 3);
 
-        ctx.fillStyle = "#e5af42";
+        ctx.fillStyle = bossColor;
         ctx.fillText(bossText, boss.x + boss.width / 2, boss.y + boss.height / 2);
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
