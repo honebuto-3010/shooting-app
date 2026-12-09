@@ -26,7 +26,6 @@ let gateWidth = 0;
 let gateState = "closed";
 
 let paused = false;
-
 // ==========================================
 // 御朱印コレクション
 // ==========================================
@@ -542,7 +541,7 @@ function spawnBoss() {
 
     const stageNo = currentStageIndex + 1;
 
-    boss.hp = 10 + (stageNo * 2);
+    boss.hp = 8;
     boss.maxHp = boss.hp;
 
     boss.speed = 1.5 + (stageNo * 0.1);
@@ -562,12 +561,10 @@ function startNextStage() {
     bossSpawned = false;
 
     score = 0;
-    daishiCount = 0; //大師さま獲得数リセット
 
     bullets.length = 0;
     enemies.length = 0;
     bossBullets.length = 0;
-    daishiList.length = 0; //画面に残っている大師さまも消す
 
     boss.y = -100;
 
@@ -585,7 +582,7 @@ function startNextStage() {
 
 function resetGame(fullReset = false) {
 
-    if (bgmStarted) {
+    if (typeof bgmStarted !== "undefined" && bgmStarted) {
         playBGM("stage");
     }
 
@@ -597,7 +594,6 @@ function resetGame(fullReset = false) {
     }
 
     score = 0;
-    daishiCount = 0; //大師さま獲得数をリセット
     gameOver = false;
 
     stageCleared = false;
@@ -622,6 +618,14 @@ let lastTime = 0;
 // メインのゲームループ
 function animate(timestamp) {
     requestAnimationFrame(animate);
+
+    if (Math.random() < 0.001) {
+        console.log(
+            "enemies:", enemies.length,
+            "bullets:", bullets.length,
+            "bossBullets:", bossBullets.length
+        );
+    }
 
     // 初回フレームの基準時間をセット
     if (!lastTime) {
@@ -688,10 +692,11 @@ function animate(timestamp) {
     drawBackground();
 
     // 1. プレイヤーの移動処理
-    if ((keys["ArrowLeft"] || keys["a"] || moveLeft) && player.x > 0) {
+    if (((keys?.["ArrowLeft"]) || (keys?.["a"]) || moveLeft) && player.x > 0) {
         player.x -= player.speed * dt;
     }
-    if ((keys["ArrowRight"] || keys["d"] || moveRight) && player.x < canvas.width - player.width) {
+
+    if (((keys?.["ArrowRight"]) || (keys?.["d"]) || moveRight) && player.x < canvas.width - player.width) {
         player.x += player.speed * dt;
     }
 
@@ -748,9 +753,17 @@ function animate(timestamp) {
         // 門が閉まっている間はボスは動かない
         if (gateState === "open") {
             boss.x += boss.speed * boss.direction * dt;
-            if (boss.x <= 0 || boss.x >= canvas.width - boss.width) {
-                boss.direction *= -1;
+
+            if (boss.x <= 0) {
+                boss.x = 0;
+                boss.direction = 1;
             }
+
+            if (boss.x >= canvas.width - boss.width) {
+                boss.x = canvas.width - boss.width;
+                boss.direction = -1;
+            }
+
         }
 
         // --- ボスのグラフィック（御朱印の呪印）描画 ---
@@ -925,7 +938,7 @@ function animate(timestamp) {
     for (let i = enemies.length - 1; i >= 0; i--) {
         const enemy = enemies[i];
         enemy.y += enemySpeed * dt;
-    
+
         // ★季節ごとの特殊な動き（秋は落ち葉のように左右にゆらゆら揺れる）
         if (season === "autumn") {
             enemy.x += Math.sin(enemy.y * 0.05 + i) * 0.8;
@@ -933,7 +946,7 @@ function animate(timestamp) {
 
         const centerX = enemy.x + 15;
         const centerY = enemy.y + 15;
-    
+
         // 季節・時間帯ごとの妖怪描画
         if (season === "autumn") {
 
@@ -991,32 +1004,32 @@ function animate(timestamp) {
 
         }
 
-    // プレイヤーとザコ敵の衝突判定
-    if (checkCollision(player, enemy)) {
-        stopBGM();
-        playSE("gameOver");
-        gameOver = true;
-    }
-
-    // 弾とザコ敵の当たり判定
-    for (let j = bullets.length - 1; j >= 0; j--) {
-        if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
-            playSE("damage", 0.15);
-            enemies.splice(i, 1);
-            bullets.splice(j, 1);
-            if (!bossSpawned) {
-                score += 10;
-            }
-            break;
+        // プレイヤーとザコ敵の衝突判定
+        if (checkCollision(player, enemy)) {
+            stopBGM();
+            playSE("gameOver");
+            gameOver = true;
         }
-    }
 
-    // 画面外へ出たらザコ敵を削除
-    if (enemies[i] && enemies[i].y > canvas.height) {
-        enemies.splice(i, 1);
-    }
+        // 弾とザコ敵の当たり判定
+        for (let j = bullets.length - 1; j >= 0; j--) {
+            if (enemies[i] && checkCollision(bullets[j], enemies[i])) {
+                playSE("damage", 0.15);
+                enemies.splice(i, 1);
+                bullets.splice(j, 1);
+                if (!bossSpawned) {
+                    score += 10;
+                }
+                break;
+            }
+        }
 
-}
+        // 画面外へ出たらザコ敵を削除
+        if (enemies[i] && enemies[i].y > canvas.height) {
+            enemies.splice(i, 1);
+        }
+
+    }
     // 5. UI（情報）の表示
     ctx.font = "16px Arial, sans-serif";
     ctx.fillStyle = "white";
@@ -1038,24 +1051,24 @@ function animate(timestamp) {
         ctx.fillText(`★ ボス出現：煩悩の主 ★`, 10, 55);
     }
 
-}   
-    // 初期化を行ってからループアニメーションを開始
-    const params = new URLSearchParams(window.location.search);
+}
+// 初期化を行ってからループアニメーションを開始
+const params = new URLSearchParams(window.location.search);
 
-    if (params.get("continue") === "true") {
-        loadGame();
-    } else {
-        resetGame(true);
-    }
+if (params.get("continue") === "true") {
+    loadGame();
+} else {
+    resetGame(true);
+}
 
-    // まず静止背景を1回だけ生成して初期画面を描画
-    drawBackground();
+// まず静止背景を1回だけ生成して初期画面を描画
+drawBackground();
 
-    // 妖怪スプライト生成
-    createEnemySprites();
+// 妖怪スプライト生成
+createEnemySprites();
 
-    // ブラウザの初期負荷が落ち着いてから（0.3秒後）BGMとループを開始
-    setTimeout(() => {
-        playBGM("stage");
-        animate();
-    }, 300);
+// ブラウザの初期負荷が落ち着いてから（0.3秒後）BGMとループを開始
+setTimeout(() => {
+    playBGM("stage");
+    animate();
+}, 300);
