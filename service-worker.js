@@ -1,4 +1,4 @@
-const CACHE_NAME = "henro-shooting-v15";
+const CACHE_NAME = "henro-shooting-v16";
 
 const urlsToCache = [
 
