@@ -55,8 +55,8 @@ const boss = {
     height: 60,
     speed: 1.5,
     direction: 1,
-    hp: 10,
-    maxHp: 10,
+    hp: 8,
+    maxHp: 8,
     color: "#ff00ff"
 };
 
