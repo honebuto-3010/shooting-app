@@ -750,21 +750,24 @@ function animate(timestamp) {
 
     // ボスが存在する場合の移動と描画
     if (bossSpawned) {
-        // 門が閉まっている間はボスは動かない
+        // 門が開いている間はボスは動かない
         if (gateState === "open") {
-            boss.x += boss.speed * boss.direction * dt;
+            // 移動量（もし dt が異常値でも安全なように 1.0 を基準に計算）
+            const moveStep = (boss.speed || 1.5) * (boss.direction || 1) * (dt || 1);
+            boss.x += moveStep;
 
+            // 左端の跳ね返り
             if (boss.x <= 0) {
                 boss.x = 0;
                 boss.direction = 1;
             }
-
-            if (boss.x >= canvas.width - boss.width) {
+            // 右端の跳ね返り（canvas.width = 450, boss.width = 60 → 390）
+            else if (boss.x >= canvas.width - boss.width) {
                 boss.x = canvas.width - boss.width;
                 boss.direction = -1;
             }
-
         }
+
 
         // --- ボスのグラフィック（御朱印の呪印）描画 ---
         let pulse = Math.sin(spawnTimer * 0.15) * 6;
